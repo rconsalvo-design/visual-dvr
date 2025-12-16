@@ -250,6 +250,78 @@
             padding-top: 0.3cm;
             margin-top: 1cm;
         }
+
+        /* Table of Contents */
+        .toc-page {
+            page-break-after: always;
+        }
+
+        .toc-title {
+            font-size: 20pt;
+            color: #1E40AF;
+            text-align: center;
+            margin-bottom: 1.5cm;
+            border-bottom: 2px solid #1E40AF;
+            padding-bottom: 0.5cm;
+        }
+
+        .toc-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .toc-list li {
+            margin: 0.4cm 0;
+            display: flex;
+            align-items: baseline;
+        }
+
+        .toc-list a {
+            color: #374151;
+            text-decoration: none;
+            display: flex;
+            width: 100%;
+            align-items: baseline;
+        }
+
+        .toc-list a:hover {
+            color: #1E40AF;
+        }
+
+        .toc-section-number {
+            font-weight: bold;
+            color: #1E40AF;
+            min-width: 2em;
+        }
+
+        .toc-section-title {
+            flex-grow: 1;
+        }
+
+        .toc-dots {
+            flex-grow: 1;
+            border-bottom: 1px dotted #9CA3AF;
+            margin: 0 0.3cm;
+            min-width: 1cm;
+        }
+
+        .toc-page-number {
+            font-weight: bold;
+            color: #1E40AF;
+            min-width: 3em;
+            text-align: right;
+        }
+
+        /* Dynamic page numbers using CSS target-counter (WeasyPrint) */
+        .toc-page-number::after {
+            content: target-counter(attr(href), page);
+        }
+
+        /* Section anchors for TOC linking */
+        h1[id] {
+            scroll-margin-top: 2cm;
+        }
     </style>
 </head>
 <body>
@@ -271,8 +343,65 @@
         </div>
     </div>
 
+    <!-- Table of Contents -->
+    <div class="toc-page">
+        <h1 class="toc-title">SOMMARIO</h1>
+        <ul class="toc-list">
+            <li>
+                <a href="#sec-riepilogo">
+                    <span class="toc-section-number">1.</span>
+                    <span class="toc-section-title">Riepilogo Generale</span>
+                    <span class="toc-dots"></span>
+                    <span class="toc-page-number" href="#sec-riepilogo"></span>
+                </a>
+            </li>
+            <li>
+                <a href="#sec-planimetria">
+                    <span class="toc-section-number">2.</span>
+                    <span class="toc-section-title">Planimetria con Asset</span>
+                    <span class="toc-dots"></span>
+                    <span class="toc-page-number" href="#sec-planimetria"></span>
+                </a>
+            </li>
+            <li>
+                <a href="#sec-inventario">
+                    <span class="toc-section-number">3.</span>
+                    <span class="toc-section-title">Inventario Asset</span>
+                    <span class="toc-dots"></span>
+                    <span class="toc-page-number" href="#sec-inventario"></span>
+                </a>
+            </li>
+            <li>
+                <a href="#sec-rischi-specifici">
+                    <span class="toc-section-number">4.</span>
+                    <span class="toc-section-title">Valutazione Rischi Specifici per Attrezzatura</span>
+                    <span class="toc-dots"></span>
+                    <span class="toc-page-number" href="#sec-rischi-specifici"></span>
+                </a>
+            </li>
+            {% if alerts %}
+            <li>
+                <a href="#sec-interferenze">
+                    <span class="toc-section-number">5.</span>
+                    <span class="toc-section-title">Analisi Interferenze</span>
+                    <span class="toc-dots"></span>
+                    <span class="toc-page-number" href="#sec-interferenze"></span>
+                </a>
+            </li>
+            {% endif %}
+            <li>
+                <a href="#sec-dichiarazioni">
+                    <span class="toc-section-number">{% if alerts %}6{% else %}5{% endif %}.</span>
+                    <span class="toc-section-title">Note e Dichiarazioni</span>
+                    <span class="toc-dots"></span>
+                    <span class="toc-page-number" href="#sec-dichiarazioni"></span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
     <!-- Summary Section -->
-    <h1>1. Riepilogo Generale</h1>
+    <h1 id="sec-riepilogo">1. Riepilogo Generale</h1>
 
     <div class="stats-grid">
         <div class="stat-card">
@@ -302,7 +431,7 @@
 
     <!-- Floor Plan Section -->
     <div class="page-break"></div>
-    <h1>2. Planimetria con Asset</h1>
+    <h1 id="sec-planimetria">2. Planimetria con Asset</h1>
 
     <div class="floor-plan-container">
         <img src="data:image/png;base64,{{ floor_plan_base64 }}" class="floor-plan-image" alt="Planimetria">
@@ -313,7 +442,7 @@
 
     <!-- Assets Inventory -->
     <div class="page-break"></div>
-    <h1>3. Inventario Asset</h1>
+    <h1 id="sec-inventario">3. Inventario Asset</h1>
 
     <table>
         <thead>
@@ -368,7 +497,7 @@
 
     <!-- Section 4: Per-Asset Risk Assessment -->
     <div class="page-break"></div>
-    <h1>4. Valutazione Rischi Specifici per Attrezzatura</h1>
+    <h1 id="sec-rischi-specifici">4. Valutazione Rischi Specifici per Attrezzatura</h1>
 
     <p>
         Analisi dei rischi intrinseci legati all'utilizzo delle attrezzature, indipendentemente dalla loro posizione.
@@ -448,7 +577,7 @@
     <!-- Interference Analysis -->
     {% if alerts %}
     <div class="page-break"></div>
-    <h1>5. Analisi Interferenze</h1>
+    <h1 id="sec-interferenze">5. Analisi Interferenze</h1>
 
     <p>
         Di seguito sono elencate le situazioni di interferenza rilevate dall'analisi spaziale degli asset.
@@ -515,7 +644,7 @@
 
     <!-- Footer -->
     <div class="page-break"></div>
-    <h1>6. Note e Dichiarazioni</h1>
+    <h1 id="sec-dichiarazioni">{% if alerts %}6{% else %}5{% endif %}. Note e Dichiarazioni</h1>
 
     <p>
         Il presente documento costituisce la valutazione dei rischi relativi alla disposizione spaziale
