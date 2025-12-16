@@ -1,0 +1,51 @@
+# Visual DVR - Docker Compose
+# Porte dedicate per evitare conflitti con Appalti 360 AI:
+#   - Database: 5433
+#   - Backend:  8001
+#   - Frontend: 5174
+
+services:
+  db:
+    build:
+      context: ./backend/db
+      dockerfile: Dockerfile
+    container_name: visual_dvr_db
+    environment:
+      POSTGRES_DB: visual_dvr
+      POSTGRES_USER: dvr_user
+      POSTGRES_PASSWORD: dvr_local_dev_2024
+    ports:
+      - "5433:5432"
+    volumes:
+      - visual_dvr_postgres_data:/var/lib/postgresql/data
+      - ./backend/db/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dvr_user -d visual_dvr"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: visual_dvr_api
+    environment:
+      DATABASE_URL: postgresql://dvr_user:dvr_local_dev_2024@db:5432/visual_dvr
+      CORS_ORIGINS: http://localhost:5174
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./backend:/app
+      - ./uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
+
+volumes:
+  visual_dvr_postgres_data:

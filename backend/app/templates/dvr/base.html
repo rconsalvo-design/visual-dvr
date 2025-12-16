@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>DVR - {{ canvas.name }}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+            @bottom-center {
+                content: "Pagina " counter(page) " di " counter(pages);
+                font-size: 10px;
+                color: #666;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DejaVu Sans', Arial, sans-serif;
+            font-size: 11pt;
+            line-height: 1.5;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Cover Page */
+        .cover-page {
+            page-break-after: always;
+            text-align: center;
+            padding-top: 5cm;
+        }
+
+        .cover-title {
+            font-size: 28pt;
+            font-weight: bold;
+            color: #1E40AF;
+            margin-bottom: 1cm;
+        }
+
+        .cover-subtitle {
+            font-size: 16pt;
+            color: #4B5563;
+            margin-bottom: 2cm;
+        }
+
+        .cover-info {
+            font-size: 12pt;
+            margin-top: 3cm;
+        }
+
+        .cover-info p {
+            margin: 0.3cm 0;
+        }
+
+        .cover-date {
+            margin-top: 2cm;
+            font-size: 11pt;
+            color: #6B7280;
+        }
+
+        /* Section Headers */
+        h1 {
+            font-size: 18pt;
+            color: #1E40AF;
+            border-bottom: 2px solid #1E40AF;
+            padding-bottom: 0.3cm;
+            margin-top: 1cm;
+            page-break-after: avoid;
+        }
+
+        h2 {
+            font-size: 14pt;
+            color: #374151;
+            margin-top: 0.8cm;
+            page-break-after: avoid;
+        }
+
+        h3 {
+            font-size: 12pt;
+            color: #4B5563;
+            margin-top: 0.5cm;
+            page-break-after: avoid;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0.5cm 0;
+            page-break-inside: avoid;
+        }
+
+        th, td {
+            border: 1px solid #D1D5DB;
+            padding: 8px 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #F3F4F6;
+            font-weight: bold;
+            color: #374151;
+        }
+
+        tr:nth-child(even) {
+            background-color: #F9FAFB;
+        }
+
+        /* Risk Level Badges */
+        .risk-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10pt;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .risk-critical {
+            background-color: #FEE2E2;
+            color: #DC2626;
+        }
+
+        .risk-high {
+            background-color: #FFEDD5;
+            color: #EA580C;
+        }
+
+        .risk-medium {
+            background-color: #FEF3C7;
+            color: #CA8A04;
+        }
+
+        .risk-low {
+            background-color: #DCFCE7;
+            color: #16A34A;
+        }
+
+        /* Floor Plan Image */
+        .floor-plan-container {
+            text-align: center;
+            margin: 1cm 0;
+            page-break-inside: avoid;
+        }
+
+        .floor-plan-image {
+            max-width: 100%;
+            max-height: 18cm;
+            border: 1px solid #D1D5DB;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .floor-plan-caption {
+            font-size: 10pt;
+            color: #6B7280;
+            margin-top: 0.3cm;
+        }
+
+        /* Asset Lists */
+        .asset-list {
+            list-style: none;
+            padding: 0;
+            margin: 0.5cm 0;
+        }
+
+        .asset-item {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        .asset-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        /* Alert Box */
+        .alert-box {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin: 0.5cm 0;
+            page-break-inside: avoid;
+        }
+
+        .alert-warning {
+            background-color: #FEF3C7;
+            border-left: 4px solid #F59E0B;
+        }
+
+        .alert-danger {
+            background-color: #FEE2E2;
+            border-left: 4px solid #EF4444;
+        }
+
+        .alert-info {
+            background-color: #DBEAFE;
+            border-left: 4px solid #3B82F6;
+        }
+
+        /* Summary Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 0.5cm 0;
+        }
+
+        .stat-card {
+            background: #F9FAFB;
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24pt;
+            font-weight: bold;
+            color: #1E40AF;
+        }
+
+        .stat-label {
+            font-size: 10pt;
+            color: #6B7280;
+        }
+
+        /* Page Breaks */
+        .page-break {
+            page-break-before: always;
+        }
+
+        /* Footer Notes */
+        .footnote {
+            font-size: 9pt;
+            color: #9CA3AF;
+            border-top: 1px solid #E5E7EB;
+            padding-top: 0.3cm;
+            margin-top: 1cm;
+        }
+    </style>
+</head>
+<body>
+    <!-- Cover Page -->
+    <div class="cover-page">
+        <div class="cover-title">DOCUMENTO DI VALUTAZIONE DEI RISCHI</div>
+        <div class="cover-subtitle">ai sensi del D.Lgs. 81/2008</div>
+
+        <div class="cover-info">
+            <p><strong>Planimetria:</strong> {{ canvas.name }}</p>
+            {% if canvas.description %}
+            <p><strong>Descrizione:</strong> {{ canvas.description }}</p>
+            {% endif %}
+            <p><strong>Scala:</strong> {{ "%.1f"|format(canvas.scale_px_per_meter) }} px/m</p>
+        </div>
+
+        <div class="cover-date">
+            <p>Documento generato il {{ generation_date }}</p>
+        </div>
+    </div>
+
+    <!-- Summary Section -->
+    <h1>1. Riepilogo Generale</h1>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_assets }}</div>
+            <div class="stat-label">Asset Totali</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ total_alerts }}</div>
+            <div class="stat-label">Interferenze Rilevate</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ critical_alerts }}</div>
+            <div class="stat-label">Rischi Critici</div>
+        </div>
+    </div>
+
+    {% if total_alerts > 0 %}
+    <div class="alert-box alert-danger">
+        <strong>Attenzione:</strong> Sono state rilevate {{ total_alerts }} situazioni di interferenza
+        che richiedono valutazione e possibili misure correttive.
+    </div>
+    {% else %}
+    <div class="alert-box alert-info">
+        <strong>Nota:</strong> Non sono state rilevate interferenze significative nella configurazione attuale.
+    </div>
+    {% endif %}
+
+    <!-- Floor Plan Section -->
+    <div class="page-break"></div>
+    <h1>2. Planimetria con Asset</h1>
+
+    <div class="floor-plan-container">
+        <img src="data:image/png;base64,{{ floor_plan_base64 }}" class="floor-plan-image" alt="Planimetria">
+        <p class="floor-plan-caption">
+            Planimetria "{{ canvas.name }}" - Dimensioni: {{ canvas.image_width }}x{{ canvas.image_height }} px
+        </p>
+    </div>
+
+    <!-- Assets Inventory -->
+    <div class="page-break"></div>
+    <h1>3. Inventario Asset</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Tipo Asset</th>
+                <th>Quantità</th>
+                <th>Raggio Influenza</th>
+                <th>Categorie Rischio</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for asset_type in asset_types_summary %}
+            <tr>
+                <td>{{ asset_type.name }}</td>
+                <td>{{ asset_type.count }}</td>
+                <td>{{ asset_type.influence_radius }} m</td>
+                <td>{{ asset_type.risk_categories | join(', ') if asset_type.risk_categories else '-' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>3.1 Dettaglio Posizioni</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Tipo</th>
+                <th>Posizione (X, Y)</th>
+                <th>Raggio Custom</th>
+                <th>Stato</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for asset in assets %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ asset.asset_type.name }}</td>
+                <td>({{ "%.0f"|format(asset.pos_x) }}, {{ "%.0f"|format(asset.pos_y) }})</td>
+                <td>{{ "%.1f m"|format(asset.custom_influence_radius_meters) if asset.custom_influence_radius_meters else 'Default' }}</td>
+                <td>
+                    {% if asset.alert_level %}
+                    <span class="risk-badge risk-{{ asset.alert_level }}">{{ asset.alert_level }}</span>
+                    {% else %}
+                    <span style="color: #16A34A;">OK</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Section 4: Per-Asset Risk Assessment -->
+    <div class="page-break"></div>
+    <h1>4. Valutazione Rischi Specifici per Attrezzatura</h1>
+
+    <p>
+        Analisi dei rischi intrinseci legati all'utilizzo delle attrezzature, indipendentemente dalla loro posizione.
+        I rischi mostrati sono quelli attivati dall'utente nell'Inspector di valutazione.
+    </p>
+
+    {% for asset in assets_details %}
+    {% if asset.active_risks_count > 0 %}
+    <div class="asset-block" style="margin-bottom: 30px; border-bottom: 1px solid #ccc; padding-bottom: 20px;">
+        <div class="asset-header" style="background-color: #f0f0f0; padding: 10px; border-left: 5px solid #1E40AF;">
+            <h3 style="margin: 0;">SCHEDA MACCHINA: {{ asset.name }}</h3>
+            <small>
+                <strong>Tipo:</strong> {{ asset.asset_type_name }} |
+                <strong>Posizione:</strong> ({{ asset.pos_x }}, {{ asset.pos_y }}) |
+                <strong>Raggio:</strong> {{ asset.influence_radius }} m
+            </small>
+        </div>
+
+        {% if asset.has_critical %}
+        <div class="alert-box alert-danger" style="margin-top: 10px;">
+            <strong>⚠ RISCHI CRITICI PRESENTI</strong> - {{ asset.active_risks_count }} rischi attivi
+        </div>
+        {% elif asset.has_high %}
+        <div class="alert-box alert-warning" style="margin-top: 10px;">
+            <strong>⚠ RISCHI ALTI PRESENTI</strong> - {{ asset.active_risks_count }} rischi attivi
+        </div>
+        {% endif %}
+
+        <div class="risks-list" style="margin-top: 15px;">
+            {% for risk in asset.active_risks %}
+            <div class="risk-item" style="margin-bottom: 15px; padding-left: 15px; border-left: 3px solid {% if risk.risk_level == 'CRITICAL' %}#DC2626{% elif risk.risk_level == 'HIGH' %}#EA580C{% elif risk.risk_level == 'MEDIUM' %}#CA8A04{% else %}#16A34A{% endif %};">
+                <h4 style="margin: 0 0 8px 0;">
+                    ► Rischio: {{ risk.title }}
+                    <span class="risk-badge risk-{{ risk.risk_level | lower }}">{{ risk.risk_level }}</span>
+                    <span style="font-weight: normal; font-size: 0.9em; color: #666;">
+                        (P={{ risk.probability }}, D={{ risk.severity }})
+                    </span>
+                </h4>
+
+                {% if risk.legal_reference %}
+                <p style="margin: 5px 0;"><strong>Rif. Normativo:</strong> {{ risk.legal_reference }}</p>
+                {% endif %}
+
+                {% if risk.legal_description %}
+                <p style="margin: 5px 0; font-size: 10pt; color: #555;">
+                    <strong>Descrizione:</strong> {{ risk.legal_description[:300] }}{% if risk.legal_description|length > 300 %}...{% endif %}
+                </p>
+                {% endif %}
+
+                {% if risk.measures %}
+                <div class="measures-box" style="background-color: #e8f4fd; padding: 10px; border-radius: 5px; margin-top: 10px;">
+                    <strong>Misure di Prevenzione:</strong>
+                    <ul style="margin: 5px 0; padding-left: 20px;">
+                        {% for measure in risk.measures[:5] %}
+                        <li>{{ measure }}</li>
+                        {% endfor %}
+                        {% if risk.measures|length > 5 %}
+                        <li><em>... e altre {{ risk.measures|length - 5 }} misure</em></li>
+                        {% endif %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+
+    {% if assets_details|selectattr('active_risks_count', 'equalto', 0)|list|length == assets_details|length %}
+    <div class="alert-box alert-info">
+        <strong>Nota:</strong> Nessun rischio specifico attivo per gli asset presenti.
+        I rischi possono essere stati disattivati dall'utente nell'Inspector laterale.
+    </div>
+    {% endif %}
+
+    <!-- Interference Analysis -->
+    {% if alerts %}
+    <div class="page-break"></div>
+    <h1>5. Analisi Interferenze</h1>
+
+    <p>
+        Di seguito sono elencate le situazioni di interferenza rilevate dall'analisi spaziale degli asset.
+        Per ciascuna interferenza viene indicata la distanza effettiva e il livello di rischio.
+    </p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Sorgente</th>
+                <th>Elemento Esposto</th>
+                <th>Tipo Rischio</th>
+                <th>Distanza</th>
+                <th>Livello</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for alert in alerts %}
+            <tr>
+                <td>{{ alert.source_asset_name }}</td>
+                <td>{{ alert.affected_asset_name }}</td>
+                <td>{{ alert.risk_type }}</td>
+                <td>{{ "%.2f"|format(alert.distance_meters) }} m</td>
+                <td><span class="risk-badge risk-{{ alert.risk_level }}">{{ alert.risk_level }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% for alert in alerts %}
+    <h3>5.{{ loop.index }} {{ alert.source_asset_name }} - {{ alert.affected_asset_name }}</h3>
+    <div class="alert-box {% if alert.risk_level in ['critical', 'high'] %}alert-danger{% else %}alert-warning{% endif %}">
+        <p><strong>{{ alert.message }}</strong></p>
+        <p>Distanza rilevata: <strong>{{ "%.2f"|format(alert.distance_meters) }} m</strong></p>
+        <p>Livello di rischio: <span class="risk-badge risk-{{ alert.risk_level }}">{{ alert.risk_level | upper }}</span></p>
+    </div>
+
+    <h4>Misure di Prevenzione Consigliate:</h4>
+    <ul>
+        {% if alert.risk_type == 'noise' or alert.risk_type == 'rumore' %}
+        <li>Fornitura di dispositivi di protezione individuale (DPI) per l'udito</li>
+        <li>Installazione di barriere fonoassorbenti</li>
+        <li>Sorveglianza sanitaria periodica</li>
+        {% elif alert.risk_type == 'chemical' or alert.risk_type == 'chimico' %}
+        <li>Verifica della corretta ventilazione dell'area</li>
+        <li>Installazione di aspiratori localizzati</li>
+        <li>Formazione specifica sui rischi chimici</li>
+        {% elif alert.risk_type == 'mechanical' or alert.risk_type == 'meccanico' %}
+        <li>Delimitazione dell'area di manovra</li>
+        <li>Installazione di segnaletica e avvisatori acustici</li>
+        <li>Formazione specifica per gli operatori</li>
+        {% elif alert.risk_type == 'electrical' or alert.risk_type == 'elettrico' %}
+        <li>Verifica dell'isolamento degli impianti</li>
+        <li>Installazione di interruttori differenziali</li>
+        <li>Formazione PES/PAV per il personale</li>
+        {% else %}
+        <li>Valutazione specifica del rischio da parte del RSPP</li>
+        <li>Definizione di procedure operative sicure</li>
+        <li>Formazione del personale esposto</li>
+        {% endif %}
+    </ul>
+    {% endfor %}
+    {% endif %}
+
+    <!-- Footer -->
+    <div class="page-break"></div>
+    <h1>6. Note e Dichiarazioni</h1>
+
+    <p>
+        Il presente documento costituisce la valutazione dei rischi relativi alla disposizione spaziale
+        degli asset sulla planimetria "{{ canvas.name }}".
+    </p>
+
+    <p>
+        La valutazione è stata effettuata mediante analisi automatica delle interferenze spaziali,
+        considerando i raggi di influenza di ciascun asset e le relative categorie di rischio.
+    </p>
+
+    <div class="alert-box alert-info">
+        <strong>Nota:</strong> Questo documento deve essere integrato con la valutazione completa dei rischi
+        aziendali e approvato dal Datore di Lavoro, previo parere del RSPP e del Medico Competente.
+    </div>
+
+    <div class="footnote">
+        <p>Documento generato automaticamente da Visual DVR - {{ generation_date }}</p>
+        <p>D.Lgs. 81/2008 - Testo Unico sulla Sicurezza sul Lavoro</p>
+    </div>
+</body>
+</html>
